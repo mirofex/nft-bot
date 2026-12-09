@@ -1,4 +1,3 @@
-
 import hmac
 import logging
 from contextlib import asynccontextmanager
@@ -109,3 +108,4 @@ async def telegram_webhook(
             status_code=500,
             detail="Update processing failed",
         )
+
