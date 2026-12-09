@@ -1,0 +1,1 @@
+"""GIFTVERSE configuration package."""
