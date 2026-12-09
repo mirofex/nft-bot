@@ -22,6 +22,9 @@ logger = logging.getLogger("giftverse")
 
 bot = Bot(token=settings.bot_token)
 dispatcher = Dispatcher()
+from backend.handlers.start import router as start_router
+
+dispatcher.include_router(start_router)
 
 
 @asynccontextmanager
