@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass
 from enum import Enum
 from typing import Sequence
@@ -157,3 +156,4 @@ def run_battle(
         first_total=first_total,
         second_total=second_total,
     )
+
