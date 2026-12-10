@@ -1,4 +1,3 @@
-
 import uuid
 
 from alembic import op
@@ -133,3 +132,4 @@ def downgrade() -> None:
     op.drop_table("wallets")
     op.drop_index("ix_users_telegram_id", table_name="users")
     op.drop_table("users")
+
