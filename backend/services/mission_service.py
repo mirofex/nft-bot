@@ -1,4 +1,3 @@
-
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
@@ -109,3 +108,4 @@ async def add_mission_progress(
     await session.refresh(mission)
 
     return mission
+
