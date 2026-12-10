@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -115,3 +114,4 @@ async def claim_reward(
         "success": True,
         "reward": reward,
     }
+
