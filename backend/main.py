@@ -1,13 +1,21 @@
+
+import asyncio
 import hmac
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
+from alembic import command
+from alembic.config import Config
 from aiogram import Bot, Dispatcher
 from aiogram.types import Update
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from config.settings import get_settings
+from database.connection import check_database, close_database
+from backend.handlers.start import router as start_router
+from backend.routers.gift_hunt import router as gift_hunt_router
 
 
 settings = get_settings()
@@ -21,32 +29,41 @@ logger = logging.getLogger("giftverse")
 
 bot = Bot(token=settings.bot_token)
 dispatcher = Dispatcher()
-from backend.handlers.start import router as start_router
-
 dispatcher.include_router(start_router)
+
+
+def run_migrations():
+    project_root = Path(__file__).resolve().parent.parent
+    alembic_config = Config(str(project_root / "alembic.ini"))
+    command.upgrade(alembic_config, "head")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting GIFTVERSE")
 
-    if settings.app_url:
-        webhook_url = f"{settings.app_url}/telegram/webhook"
+    try:
+        await asyncio.to_thread(run_migrations)
+        logger.info("Database migrations applied")
 
-        await bot.set_webhook(
-            url=webhook_url,
-            secret_token=settings.webhook_secret,
-            allowed_updates=dispatcher.resolve_used_update_types(),
-            drop_pending_updates=False,
-        )
+        await check_database()
+        logger.info("Database connection established")
 
-        logger.info("Telegram webhook configured")
+        if settings.app_url:
+            await bot.set_webhook(
+                url=f"{settings.app_url}/telegram/webhook",
+                secret_token=settings.webhook_secret,
+                allowed_updates=dispatcher.resolve_used_update_types(),
+                drop_pending_updates=False,
+            )
+            logger.info("Telegram webhook configured")
 
-    yield
+        yield
 
-    logger.info("Stopping GIFTVERSE")
-
-    await bot.session.close()
+    finally:
+        await bot.session.close()
+        await close_database()
+        logger.info("GIFTVERSE stopped")
 
 
 app = FastAPI(
@@ -55,6 +72,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.include_router(gift_hunt_router)
 
 
 @app.get("/")
@@ -99,7 +118,6 @@ async def telegram_webhook(
         )
 
         await dispatcher.feed_update(bot, update)
-
         return JSONResponse({"ok": True})
 
     except Exception:
@@ -108,4 +126,3 @@ async def telegram_webhook(
             status_code=500,
             detail="Update processing failed",
         )
-
