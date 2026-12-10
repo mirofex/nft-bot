@@ -132,3 +132,56 @@ async def update_match_ratings(
     except Exception:
         await session.rollback()
         raise
+        from database.models import User
+
+
+async def get_leaderboard(
+    session: AsyncSession,
+    mode: str = "quick",
+    limit: int = 50,
+    offset: int = 0,
+) -> list[dict]:
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+
+    result = await session.execute(
+        select(
+            UserRating.user_id,
+            User.username,
+            User.first_name,
+            UserRating.rating,
+            UserRating.wins,
+            UserRating.losses,
+            UserRating.draws,
+        )
+        .join(User, User.id == UserRating.user_id)
+        .where(
+            UserRating.mode == mode,
+            UserRating.season_id == CURRENT_SEASON,
+            User.is_active.is_(True),
+            User.is_blocked.is_(False),
+        )
+        .order_by(
+            UserRating.rating.desc(),
+            UserRating.wins.desc(),
+        )
+        .limit(limit)
+        .offset(offset)
+    )
+
+    rows = result.all()
+
+    return [
+        {
+            "position": offset + index + 1,
+            "user_id": str(row.user_id),
+            "username": row.username,
+            "first_name": row.first_name,
+            "rating": row.rating,
+            "league": get_league(row.rating).name,
+            "wins": row.wins,
+            "losses": row.losses,
+            "draws": row.draws,
+        }
+        for index, row in enumerate(rows)
+    ]
