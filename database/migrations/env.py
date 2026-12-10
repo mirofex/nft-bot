@@ -7,7 +7,7 @@ from config.settings import get_settings
 from database.connection import Base
 from database import models
 from database import mission_models
-
+from database import league_models
 config = context.config
 
 if config.config_file_name is not None:
