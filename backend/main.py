@@ -1,4 +1,3 @@
-
 import asyncio
 import hmac
 import logging
@@ -126,3 +125,4 @@ async def telegram_webhook(
             status_code=500,
             detail="Update processing failed",
         )
+
