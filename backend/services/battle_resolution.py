@@ -1,4 +1,3 @@
-
 import json
 from uuid import UUID
 
@@ -162,3 +161,4 @@ class BattleResolutionService:
             )
         finally:
             await matchmaking_redis.redis.delete(lock_key)
+
