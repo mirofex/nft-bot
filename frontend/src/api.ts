@@ -4,10 +4,7 @@ import { telegram } from "./telegram";
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export class ApiError extends Error {
-  constructor(
-    message: string,
-    public status: number
-  ) {
+  constructor(message: string, public status: number) {
     super(message);
     this.name = "ApiError";
   }
@@ -18,10 +15,7 @@ async function request<T>(
   options: RequestInit = {}
 ): Promise<T> {
   if (!telegram.initData) {
-    throw new ApiError(
-      "Открой GIFTVERSE через Telegram",
-      401
-    );
+    throw new ApiError("Открой GIFTVERSE через Telegram", 401);
   }
 
   const response = await fetch(`${API_URL}${path}`, {
@@ -45,25 +39,51 @@ async function request<T>(
   return data as T;
 }
 
+export interface UserProfile {
+  telegram_id: number;
+  username: string | null;
+  first_name: string;
+  display_name: string;
+  balance: {
+    coins: number;
+    gems: number;
+  };
+  level: number;
+  experience: number;
+}
+
 export interface Mission {
   id: string;
   title: string;
-  mission_id: string;
-  mission_type: string;
+  type: string;
   progress: number;
   target: number;
   status: string;
-  reward_coins: number;
-  reward_gems: number;
-  reward_experience: number;
+  progress_percent: number;
+  reward: {
+    coins: number;
+    gems: number;
+    experience: number;
+  };
+  expires_at: string | null;
 }
 
 export const api = {
-  getMissions: () =>
-    request<Mission[]>("/api/gift-hunt/missions"),
+  getMyProfile: () =>
+    request<UserProfile>("/api/profile/me"),
+
+  getMissions: async (): Promise<Mission[]> => {
+    const data = await request<{ missions: Mission[] }>(
+      "/api/gift-hunt/missions"
+    );
+    return data.missions;
+  },
 
   claimMission: (missionId: string) =>
-    request<Record<string, unknown>>(
+    request<{
+      success: boolean;
+      reward: Record<string, unknown>;
+    }>(
       `/api/gift-hunt/missions/${encodeURIComponent(missionId)}/claim`,
       { method: "POST" }
     ),
@@ -82,3 +102,4 @@ export const api = {
       `/api/gift-league/leaderboard?mode=${mode}&limit=${limit}&offset=${offset}`
     ),
 };
+
