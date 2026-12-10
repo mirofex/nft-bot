@@ -1,4 +1,3 @@
-
 import { telegram } from "./telegram";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
@@ -102,4 +101,5 @@ export const api = {
       `/api/gift-league/leaderboard?mode=${mode}&limit=${limit}&offset=${offset}`
     ),
 };
+
 
