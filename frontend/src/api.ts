@@ -47,6 +47,7 @@ async function request<T>(
 
 export interface Mission {
   id: string;
+  title: string;
   mission_id: string;
   mission_type: string;
   progress: number;
