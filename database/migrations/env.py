@@ -6,7 +6,7 @@ from sqlalchemy import engine_from_config, pool
 from config.settings import get_settings
 from database.connection import Base
 from database import models
-
+from database import mission_models
 
 config = context.config
 
