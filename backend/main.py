@@ -17,7 +17,7 @@ from database.connection import check_database, close_database
 from backend.handlers.start import router as start_router
 from backend.routers.gift_hunt import router as gift_hunt_router
 from backend.routers.gift_battle import router as gift_battle_router
-
+from backend.routers.gift_league import router as gift_league_router
 settings = get_settings()
 
 logging.basicConfig(
@@ -75,7 +75,7 @@ app = FastAPI(
 
 app.include_router(gift_hunt_router)
 app.include_router(gift_battle_router)
-
+app.include_router(gift_league_router)
 @app.get("/")
 async def root():
     return {
